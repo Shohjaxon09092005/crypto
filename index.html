@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Axborotni Himoyalash Usullari</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f7fa;
+        margin: 0;
+        padding: 20px;
+      }
+      h1 {
+        text-align: center;
+        color: #2c3e50;
+      }
+      .container {
+        max-width: 700px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      .section {
+        margin-bottom: 25px;
+        padding: 15px;
+        border-left: 6px solid #3498db;
+        background: #ecf6fd;
+        border-radius: 8px;
+      }
+      input,
+      button,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+      }
+      button {
+        background: #3498db;
+        color: white;
+        cursor: pointer;
+        border: none;
+      }
+      button:hover {
+        background: #2980b9;
+      }
+      .result {
+        margin-top: 10px;
+        padding: 10px;
+        background: #dfefff;
+        border-radius: 6px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🔐 Axborotni Himoyalash Usullari (Demo)</h1>
+    <div class="container">
+      <h2>Ro'yxatdan o'tish</h2>
+      <input type="text" id="regLogin" placeholder="Login" /><br />
+      <input type="password" id="regPassword" placeholder="Parol" /><br />
+      <button onclick="register()">Ro'yxatdan o'tish</button>
+
+      <h2>Kirish</h2>
+      <input type="text" id="loginLogin" placeholder="Login" /><br />
+      <input type="password" id="loginPassword" placeholder="Parol" /><br />
+      <button onclick="login()">Kirish</button>
+
+      <p id="message"></p>
+
+      <!-- 2. Shifrlash va Deshifrlash -->
+      <div class="section">
+        <h3>2. Shifrlash va Deshifrlash</h3>
+        <textarea id="text" placeholder="Matn kiriting..."></textarea>
+        <button onclick="encryptText()">Shifrlash</button>
+        <button onclick="decryptText()">Deshifrlash</button>
+        <div class="result" id="cryptoResult"></div>
+      </div>
+
+      <!-- 3. Zaxira (Backup) -->
+      <div class="section">
+        <h3>3. Zaxira nusxa olish</h3>
+        <textarea
+          id="backupText"
+          placeholder="Saqlanadigan ma'lumot..."
+        ></textarea>
+        <button onclick="makeBackup()">Zaxiraga olish</button>
+        <div class="result" id="backupResult"></div>
+      </div>
+
+      <!-- 4. Antivirus tekshiruv -->
+      <div class="section">
+        <h3>4. Antivirus tekshiruv</h3>
+        <textarea
+          id="fileText"
+          placeholder="Fayl mazmunini kiriting..."
+        ></textarea>
+        <button onclick="checkVirus()">Tekshirish</button>
+        <div class="result" id="virusResult"></div>
+      </div>
+    </div>
+
+    <script>
+      // Parolni SHA-256 bilan shifrlash
+      async function hashPassword(password) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(password);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+
+      // Ro'yxatdan o'tish
+      async function register() {
+        const login = document.getElementById("regLogin").value;
+        const password = document.getElementById("regPassword").value;
+
+        if (!login || !password) {
+          document.getElementById("message").innerText =
+            "Iltimos, barcha maydonlarni to'ldiring!";
+          return;
+        }
+
+        const hashedPassword = await hashPassword(password);
+
+        localStorage.setItem("savedLogin", login);
+        localStorage.setItem("savedPassword", hashedPassword);
+
+        document.getElementById("message").innerText =
+          "Ro'yxatdan muvaffaqiyatli o'tdingiz!";
+      }
+
+      // Login qilish
+      async function login() {
+        const login = document.getElementById("loginLogin").value;
+        const password = document.getElementById("loginPassword").value;
+
+        const savedLogin = localStorage.getItem("savedLogin");
+        const savedPassword = localStorage.getItem("savedPassword");
+
+        const hashedPassword = await hashPassword(password);
+
+        if (login === savedLogin && hashedPassword === savedPassword) {
+          document.getElementById("message").innerText = "Xush kelibsiz!";
+        } else {
+          document.getElementById("message").innerText =
+            "Login yoki parol noto'g'ri!";
+        }
+      }
+
+      // 2. Oddiy shifrlash (Base64)
+      let encrypted = "";
+      function encryptText() {
+        const text = document.getElementById("text").value;
+        encrypted = btoa(text); // shifrlash
+        document.getElementById("cryptoResult").innerText =
+          "🔒 Shifrlangan: " + encrypted;
+      }
+      function decryptText() {
+        if (encrypted) {
+          const decrypted = atob(encrypted); // deshifrlash
+          document.getElementById("cryptoResult").innerText =
+            "🔓 Deshifrlangan: " + decrypted;
+        }
+      }
+
+      // 3. Backup
+      function makeBackup() {
+        const data = document.getElementById("backupText").value;
+        localStorage.setItem("backup", data);
+        document.getElementById("backupResult").innerText =
+          "📂 Ma'lumot zaxiraga olindi!";
+      }
+
+      // 4. Antivirus tekshiruv
+      function checkVirus() {
+        const text = document.getElementById("fileText").value.toLowerCase();
+        if (text.includes("virus")) {
+          document.getElementById("virusResult").innerText =
+            "⚠️ Zararli kontent topildi!";
+        } else {
+          document.getElementById("virusResult").innerText = "✅ Fayl xavfsiz.";
+        }
+      }
+    </script>
+  </body>
+</html>
